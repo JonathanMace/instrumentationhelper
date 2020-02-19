@@ -31,10 +31,14 @@ public class RTInstrumentation {
     //TODO is it ok to omit not instrumented classes (should result in fallback to actual rt)
     private static void transformRT() throws NotFoundException, IOException, CannotCompileException {
         ClassPool cp = new ClassPool();
-        //"JAVA_HOME/jre/lib/rt.jar";
-        String rtpath = "/opt/jdk8/jre/lib/rt.jar";
-        String resultPath = "./jar_out";
+
+        String java_home = System.getenv("JAVA_HOME");
+        if(java_home.isEmpty())throw new IOException("JAVA_HOME env var not set");
+        String rtpath = java_home + "/jre/lib/rt.jar";
+
         cp.insertClassPath(rtpath);
+
+        String resultPath = "./jar_out";
         Agent a = new Agent();
         for (String clName : readJarFiles(Paths.get(rtpath))) {
             CtClass cl = null;

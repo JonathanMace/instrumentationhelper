@@ -3,6 +3,7 @@ package boundarydetection.tracker;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.ArrayBlockingQueue;
 
 public class AccessTracker {
 
@@ -42,6 +43,31 @@ public class AccessTracker {
     //TODO support for fields with other types than object e.g. for array as field (access of the array object)
 
     private static HashMap<AbstractFieldLocation, FieldAccessMeta> accesses = new HashMap<>();
+    private static ArrayBlockingQueue<String> q;
+
+    private boolean inited = false;
+
+    private void init() {
+        if (!inited) {
+            q = new ArrayBlockingQueue<String>(10);
+            (new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    //TODO shutdown
+                    try {
+                        while (true) {
+                            String s = q.take();
+                            Logger.getLogger().log(s);
+                        }
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+            })).start();
+            inited = true;
+        }
+    }
+
     // is used to break the recursion. Internally used classes also access fields and arrays which leads to recursion.
     private static boolean insideTracker = false;
 
@@ -83,14 +109,15 @@ public class AccessTracker {
             StringBuilder s = new StringBuilder();
             FieldWriter w = l.get(0);
 
-            Logger.getLogger().log(
-                    ReportGenerator.generateDetectionReportJSON(
-                            Thread.currentThread().getId(),
-                            Thread.currentThread().getStackTrace(),
-                            f,
-                            w, meta));
+            q.put(ReportGenerator.generateDetectionReportJSON(
+                    Thread.currentThread().getId(),
+                    Thread.currentThread().getStackTrace(),
+                    f,
+                    w, meta));
 
-
+        } catch (InterruptedException e) {
+            //TODO
+            e.printStackTrace();
         } finally {
             insideTracker = false;
 
