@@ -1,6 +1,8 @@
 package testcases;
 
 import org.junit.jupiter.api.*;
+import testcases.VerificationInterface.MissingDetectionException;
+import testcases.VerificationInterface.Verifier;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -20,7 +22,7 @@ public abstract class TestRequestProcessingBase extends TestBase {
     abstract ExecutorService getExecutorService();
 
     @Test
-    public void processingMulti() throws ExecutionException, InterruptedException {
+    public void processingMulti() throws ExecutionException, InterruptedException, MissingDetectionException {
         Collection<Future> flist = new ArrayList<Future>();
         for (int i = 0; i < 5; i++) {
             flist.add(pool.submit((Callable) new Request()));
@@ -31,16 +33,19 @@ public abstract class TestRequestProcessingBase extends TestBase {
     }
 
     @Test
-    public void syncProcessing() throws ExecutionException, InterruptedException, IOException, ClassNotFoundException {
+    public void syncProcessing() throws ExecutionException, InterruptedException, IOException, ClassNotFoundException, MissingDetectionException {
         // Single request submission does not use pool internal queues, direct hand over
         // The access to the result of the future through get() is not detected, because the writer of the result has
         // not a taskid.
         pool.submit((Callable) new Request()).get();
+        Verifier.expect("java.util.concurrent.ThreadPoolExecutor$Worker.firstTask");
     }
 
     @Test
-    public void asyncProcessing() throws ExecutionException, InterruptedException {
+    public void asyncProcessing() throws ExecutionException, InterruptedException, MissingDetectionException {
         pool.submit((Callable) new Request());
+        Thread.sleep(100);
+        Verifier.expect("java.util.concurrent.ThreadPoolExecutor$Worker.firstTask");
     }
 
     @AfterAll

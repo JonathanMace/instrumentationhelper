@@ -3,6 +3,8 @@ package testcases;
 import boundarydetection.tracker.AccessTracker;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import testcases.VerificationInterface.MissingDetectionException;
+import testcases.VerificationInterface.Verifier;
 
 import java.util.ArrayList;
 
@@ -16,7 +18,7 @@ public class TestArrayStretching extends TestBase {
     }
 
     @Test
-    public void arrayListCapacityExceed() throws InterruptedException {
+    public void arrayListCapacityExceed() throws InterruptedException, MissingDetectionException {
         Thread t1 = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -63,6 +65,7 @@ public class TestArrayStretching extends TestBase {
         });
         t3.start();
         t3.join();
+        Verifier.expect("java.util.ArrayList.elementData");
 
     }
 

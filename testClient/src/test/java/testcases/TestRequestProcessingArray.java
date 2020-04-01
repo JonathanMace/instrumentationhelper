@@ -1,10 +1,11 @@
 package testcases;
 
 
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+import testcases.VerificationInterface.MissingDetectionException;
+import testcases.VerificationInterface.Verifier;
+
+import java.util.concurrent.*;
 
 public class TestRequestProcessingArray extends TestRequestProcessingBase {
 
@@ -13,5 +14,11 @@ public class TestRequestProcessingArray extends TestRequestProcessingBase {
         return new ThreadPoolExecutor(4, 4, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<Runnable>(10));
     }
 
+    @Override
+    @Test
+    public void processingMulti() throws ExecutionException, InterruptedException, MissingDetectionException {
+        super.processingMulti();
+        Verifier.expect("java.util.concurrent.ArrayBlockingQueue.items");
+    }
 
 }

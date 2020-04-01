@@ -39,12 +39,18 @@ public class AccessTracker {
         }
     }
 
-    public static synchronized void setDebugOutputStream(OutputStream s) {
-        // TODO
-        // can lead to deadlock if inside set logger a thread is triggered that causes accesses
-        // so it will try to acquire the lock which is held. Here this might be shutdown of the old logger
-        // use deadlock breaking
-        Logger.setLogger(new StreamLoggerEngine(s));
+
+    public static void setDebugOutputStream(OutputStream s) {
+        init();
+        insideTracker.set(true);
+        try {
+            synchronized (AccessTracker.class) {
+                Logger.setLogger(new StreamLoggerEngine(s));
+            }
+        } finally {
+            insideTracker.remove();
+        }
+
     }
 
     public static void log(String s) {
@@ -235,7 +241,7 @@ public class AccessTracker {
 
     public static void arrayWriteByteOrBoolean(Object arr, int index, byte value) {
         ArrayFieldLocation f = new ArrayFieldLocation(byte[].class, arr, index);
-        writeAccess(f);
+        //  writeAccess(f);
         if (arr instanceof byte[])
             ((byte[]) arr)[index] = value;
         else
@@ -245,7 +251,7 @@ public class AccessTracker {
 
     public static byte arrayReadByteOrBoolean(Object arr, int index) {
         ArrayFieldLocation f = new ArrayFieldLocation(byte[].class, arr, index);
-        readAccess(f);
+        //  readAccess(f);
         if (arr instanceof byte[])
             return ((byte[]) arr)[index];
         else
