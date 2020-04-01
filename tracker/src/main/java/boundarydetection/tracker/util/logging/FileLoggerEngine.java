@@ -16,9 +16,9 @@ public class FileLoggerEngine extends LoggerEngine {
         Configuration.set("writer.file", path);
         Configuration.set("writer", "file");
         Configuration.set("writer.append", "true");
-        Configuration.set("writer.buffered", "true");
+        //Configuration.set("writer.buffered", "true");
         Configuration.set("writer.format", "{message}");// REMARK: writer format with methodname captures stacktrace
-        Configuration.set("writingthread", "true");
+        //Configuration.set("writingthread", "true");
         tinylog = new TinylogLoggingProvider();
     }
 

@@ -8,24 +8,17 @@ import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestInstance;
 import testcases.VerificationInterface.Verifier;
 
-import java.io.ByteArrayOutputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
+import java.io.*;
 import java.lang.reflect.Method;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class TestBase {
-    private OutputStream out;
+    private InputStream out;
 
     @BeforeEach
     public void prepare(TestInfo testInfo) throws IOException {
         Method method = testInfo.getTestMethod().get();
-        out = new FileOutputStream(this.getClass().getSimpleName() + ':' + method.getName() + "_track.json");
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        TeeOutputStream m = new TeeOutputStream(out, stream);
-        AccessTracker.setDebugOutputStream(m);
-        Verifier.setStream(stream);
+        Verifier.setStream("./track.json");
 
         AccessTracker.resetTracking();
         AccessTracker.startTask();
@@ -34,7 +27,6 @@ public class TestBase {
 
     @AfterEach
     public void close(TestInfo testInfo) throws IOException, InterruptedException {
-        out.close();
         AccessTracker.stopTask();
     }
 }

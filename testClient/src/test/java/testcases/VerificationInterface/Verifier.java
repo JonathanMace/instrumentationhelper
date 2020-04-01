@@ -3,13 +3,18 @@ package testcases.VerificationInterface;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 public class Verifier {
 
-    private static ByteArrayOutputStream stream;
+    private static String path;
 
-    public static void setStream(ByteArrayOutputStream st) {
-        stream = st;
+    public static void setStream(String st) {
+        path = st;
     }
 
     public static void expect(String location) throws MissingDetectionException {
@@ -23,7 +28,12 @@ public class Verifier {
     }
 
     private static int contains(String part) {
-        String s = new String(stream.toByteArray());
+        String s = null;
+        try {
+            s = new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         return StringUtils.countMatches(s, part);
     }
 

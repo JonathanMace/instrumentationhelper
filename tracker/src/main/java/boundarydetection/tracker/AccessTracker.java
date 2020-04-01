@@ -30,8 +30,8 @@ public class AccessTracker {
                 // DO NOT PUT inited AT THE END (NECESSARY FOR RECURSION BREAKING)
                 inited = true;
 
-                int random = (new Random()).nextInt(Integer.MAX_VALUE);
-                Logger.setLoggerIfNo(new LazyLoggerFactory(() -> new FileLoggerEngine("./tracker_report_" + random + ".json")));
+                //int random = (new Random()).nextInt(Integer.MAX_VALUE);
+                Logger.setLoggerIfNo(new LazyLoggerFactory(() -> new FileLoggerEngine("./track.json")));
 
                 accesses = new HashMap<>(MAP_INIT_SIZE);
                 insideTracker = new InheritableThreadLocal<>();
