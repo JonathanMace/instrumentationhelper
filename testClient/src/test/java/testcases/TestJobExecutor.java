@@ -28,10 +28,9 @@ public class TestJobExecutor {
         j.execute(e);
         try {
             j.awaitCompletion();
-        } catch (InterruptedException e1) {
+        } finally {
+            e.shutdown();
         }
-
-        e.shutdown();
         e.join();
     }
 
@@ -57,10 +56,9 @@ public class TestJobExecutor {
             for (Job j : jobs) {
                 j.awaitCompletion();
             }
-        } catch (InterruptedException e1) {
+        } finally {
+            e.shutdown();
         }
-
-        e.shutdown();
         e.join();
     }
 
@@ -81,10 +79,9 @@ public class TestJobExecutor {
         j.execute(e);
         try {
             j.awaitCompletion();
-        } catch (InterruptedException e1) {
+        } finally {
+            e.shutdown();
         }
-
-        e.shutdown();
         e.join();
     }
 
@@ -105,10 +102,9 @@ public class TestJobExecutor {
         j.execute(e);
         try {
             j.awaitCompletion();
-        } catch (InterruptedException e1) {
+        } finally {
+            e.shutdown();
         }
-
-        e.shutdown();
         e.join();
     }
 
@@ -136,14 +132,15 @@ public class TestJobExecutor {
             for (Job j : jobs) {
                 j.awaitCompletion();
             }
-        } catch (InterruptedException e1) {
+        } finally {
+            e.shutdown();
         }
-
-        e.shutdown();
         e.join();
     }
 
     public static class Executor {
+
+        private volatile boolean alive = true;
 
         public final int numthreads;
         private Collection<ExecutorThread> threads = new ArrayList<>();
@@ -164,6 +161,7 @@ public class TestJobExecutor {
         }
 
         public void shutdown() {
+            alive = false;
             for (ExecutorThread thread : threads) {
                 thread.interrupt();
             }
@@ -177,15 +175,15 @@ public class TestJobExecutor {
 
         private class ExecutorThread extends Thread {
             public void run() {
-                while (!Thread.currentThread().isInterrupted()) {
-                    Runnable r;
-                    try {
+                Runnable r;
+                try {
+                    while (alive) {
                         r = queue.take();
-                    } catch (InterruptedException e) {
-                        break;
+                        r.run();
                     }
-                    r.run();
+                } catch (InterruptedException e) {
                 }
+
             }
         }
     }
@@ -321,6 +319,7 @@ public class TestJobExecutor {
             try {
                 Thread.sleep(millis);
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
         }
 
