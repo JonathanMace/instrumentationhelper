@@ -171,7 +171,7 @@ public class Agent implements ClassFileTransformer, javassist.build.IClassTransf
         conv.reformatConstructor();
         ctCl.instrument(conv);
 
-        logMethodBeginAsEvent(ctCl);
+        //logMethodBeginAsEvent(ctCl);
     }
 
     public void logMethodBeginAsEvent(CtClass cl) throws CannotCompileException {

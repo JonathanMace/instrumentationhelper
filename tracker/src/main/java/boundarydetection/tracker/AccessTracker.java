@@ -1,6 +1,7 @@
 package boundarydetection.tracker;
 
 import boundarydetection.tracker.tasks.Tasks;
+import boundarydetection.tracker.util.Util;
 import boundarydetection.tracker.util.logging.FileLoggerEngine;
 import boundarydetection.tracker.util.logging.LazyLoggerFactory;
 import boundarydetection.tracker.util.logging.Logger;
@@ -19,6 +20,7 @@ public class AccessTracker {
     // REMARK: recursion at runtime and while classloading can lead to complicated deadlocks (more on voice record)
     // is used to break the recursion. Internally used classes also access fields and arrays which leads to recursion.
     private static volatile InheritableThreadLocal<Boolean> insideTracker;
+    private static volatile InheritableThreadLocal<Boolean> insideTracker2;
     private static boolean inited = false;
     private static Object initLock = new Object();
 
@@ -38,6 +40,7 @@ public class AccessTracker {
 
                 accesses = new HashMap<>(MAP_INIT_SIZE);
                 insideTracker = new InheritableThreadLocal<>();
+                insideTracker2 = new InheritableThreadLocal<>();
             }
         }
     }
@@ -97,7 +100,7 @@ public class AccessTracker {
         try {
             synchronized (AccessTracker.class) {
                 if (!Tasks.hasTask()) return;
-                if (Tasks.getTask().getInheritanceCount() > 0) return;
+                //if (Tasks.getTask().getInheritanceCount() > 0) return;
                 FieldAccessMeta meta = accesses.get(f);
                 if (meta == null) {
                     meta = new FieldAccessMeta();
@@ -213,16 +216,45 @@ public class AccessTracker {
                                  Object dest, int destPos,
                                  int length) {
         System.arraycopy(src, srcPos, dest, destPos, length);
+        if (!(src instanceof Object[])) return;
 
+        if (!enabled) return;
+        init();
+
+        // To break the recursion; NULL check is neccessary
+        if (insideTracker == null || insideTracker.get() != null) return;
+        if (insideTracker2 == null || insideTracker2.get() != null) return;
+        insideTracker2.set(true);
+        try {
+            synchronized (AccessTracker.class) {
+                // Here we see the caller hirachies
+                // Sometimes there is no copy call coming from the stretching test visible in the logs
+                // But the code and test is executed and does not hang.
+                // So either we return to early based on not enabled or wrong recursion breaking or the method is just not called
+                // and the testing framework replaces some RT code etc.
+                // I dont see how recursion breaking could be wrong and if the test is exectued all alone it shows the call
+                // to arrayCopy.
+                // The test was debugged several times and it does execute the arraycopy while debugging.
+
+                Logger.log(Util.toString(Thread.currentThread().getStackTrace(),0,25));
+                if (!Tasks.hasTask()) return;
+
+                Class sc = Object[].class;
+                int srcEnd = srcPos + length;
+                for (int i = srcPos; i < srcEnd; i++) readAccess(new ArrayFieldLocation(sc, src, i));
+
+                Class dc = Object[].class;
+                int destEnd = destPos + length;
+                for (int i = destPos; i < destEnd; i++) writeAccess(new ArrayFieldLocation(dc, dest, i));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            Logger.log(e.toString());
+        } finally {
+            insideTracker2.remove();
+        }
         //TODO overtake old writers?
 
-        Class sc = Object[].class;
-        int srcEnd = srcPos + length;
-        for (int i = srcPos; i < srcEnd; i++) readAccess(new ArrayFieldLocation(sc, src, i));
-
-        Class dc = Object[].class;
-        int destEnd = destPos + length;
-        for (int i = destPos; i < destEnd; i++) writeAccess(new ArrayFieldLocation(dc, dest, i));
     }
 
     public static void readObjectArrayField(Object field, String location) {
