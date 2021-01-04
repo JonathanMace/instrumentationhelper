@@ -47,10 +47,10 @@ Provides
 This builds everything and instruments the shipped rt.jar.
 
 ## Installation
-To install the tool in an application, the instrumented rt.jar and the javaagent must be provided.
+To install the tool in an application, the instrumented rt.jar, the tracker and agent library must be provided. Make sure to give enough memory to the JVM (2g or more).
 See mvn exec@dynamic call in the pom.xml of testClient\
 Example:\
-java -Xbootclasspath/p:/some/path/InstrumentationHelper/javaRT/rt_inst.jar:/some/path/InstrumentationHelper/tracker/target/tracker-0.1-SNAPSHOT-jar-with-dependencies.jar:/some/path/InstrumentationHelper/agent/target/agent-0.1-SNAPSHOT-jar-with-dependencies.jar -javaagent:/some/path/InstrumentationHelper/agent/target/agent-0.1-SNAPSHOT-jar-with-dependencies.jar
+java -Xmx2560m -Xbootclasspath/p:/some/path/InstrumentationHelper/javaRT/rt_inst.jar:/some/path/InstrumentationHelper/tracker/target/tracker-0.1-SNAPSHOT-jar-with-dependencies.jar:/some/path/InstrumentationHelper/agent/target/agent-0.1-SNAPSHOT-jar-with-dependencies.jar -javaagent:/some/path/InstrumentationHelper/agent/target/agent-0.1-SNAPSHOT-jar-with-dependencies.jar
 
 
 ## Getting Started
