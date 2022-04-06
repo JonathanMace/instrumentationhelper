@@ -1,4 +1,4 @@
-Pathfinder aids a developer with instrumenting a software system for request context propagation such as needed for distributed tracing.
+Pathfinder aids a developer with instrumenting a software system for request context propagation such as needed for distributed tracing.  See Nicolas Schaefer's 2021 MSc thesis ([link](https://people.mpi-sws.org/~jcmace/papers/schaefer2021thesis.pdf)) for details.
 
 To realize tracing request context must be propagated alongside the request everywhere the request goes. Manually implementing context propagation involves identifying and implementing all thread exectution boundaries (e.g. propagating runnables to execution services). This can be challenging.
 Pathfinder helps to identify such thread execution boundaries by tracking inter-thread communication in program runs.
